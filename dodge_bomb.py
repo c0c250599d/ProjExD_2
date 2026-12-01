@@ -88,6 +88,23 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     }
 
 
+def calc_orientation(org: pg.Rect, dst: pg.Rect,
+                     current_xy: tuple[float, float]) -> tuple[float, float]:
+    """
+    orgからdstへ向かう方向ベクトルを計算する
+    引数1 org：爆弾Rect
+    引数2 dst：こうかとんRect
+    引数3 current_xy：計算前の方向ベクトル
+    戻り値：ノルムが√50の方向ベクトル（距離300未満なら計算前の方向ベクトル）
+    """
+    x_diff = dst.centerx - org.centerx  # 横方向の差
+    y_diff = dst.centery - org.centery  # 縦方向の差
+    norm = (x_diff**2 + y_diff**2) ** 0.5  # 爆弾とこうかとんの距離
+    if norm < 300:  # 近すぎるときは慣性で今の方向に進む
+        return current_xy
+    return x_diff / norm * 50**0.5, y_diff / norm * 50**0.5  # 長さを√50にそろえる
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -138,6 +155,7 @@ def main():
         screen.blit(kk_img, kk_rct)
 
         idx = min(tmr // 500, 9)  # 10秒ごとに段階を上げる（最大9）
+        vx, vy = calc_orientation(bb_rct, kk_rct, (vx, vy))  # こうかとんの方向へ
         avx = vx * bb_accs[idx]  # 加速後の横速度
         avy = vy * bb_accs[idx]  # 加速後の縦速度
         bb_img = bb_imgs[idx]  # 段階に応じた大きさの爆弾
