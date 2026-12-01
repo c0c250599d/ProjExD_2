@@ -50,6 +50,7 @@ def gameover(screen: pg.Surface) -> None:
     pg.display.update()  # 6.表示して5秒待つ
     time.sleep(5)
 
+
 def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     """
     大きさの異なる爆弾Surfaceのリストと加速度のリストを作る
@@ -66,11 +67,33 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     return bb_imgs, bb_accs
 
 
+def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+    """
+    移動量タプルと，その方向を向いたこうかとん画像の辞書を作る
+    引数：なし
+    戻り値：辞書（キー：移動量タプル，値：こうかとんSurface）
+    """
+    kk_img0 = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)  # 左向き
+    kk_img = pg.transform.flip(kk_img0, True, False)  # 左右反転して右向き
+    return {
+        (0, 0): kk_img0,  # キー押下がない場合
+        (+5, 0): kk_img,  # 右
+        (+5, -5): pg.transform.rotozoom(kk_img, 45, 1.0),  # 右上
+        (0, -5): pg.transform.rotozoom(kk_img, 90, 1.0),  # 上
+        (-5, -5): pg.transform.rotozoom(kk_img0, -45, 1.0),  # 左上
+        (-5, 0): kk_img0,  # 左
+        (-5, +5): pg.transform.rotozoom(kk_img0, 45, 1.0),  # 左下
+        (0, +5): pg.transform.rotozoom(kk_img, -90, 1.0),  # 下
+        (+5, +5): pg.transform.rotozoom(kk_img, -45, 1.0),  # 右下
+    }
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
     bg_img = pg.image.load("fig/pg_bg.jpg")    
-    kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    kk_imgs = get_kk_imgs()  # 移動方向と画像の辞書
+    kk_img = kk_imgs[(0, 0)]  # 最初は止まっている向き
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
     bb_img = pg.Surface((20, 20))  # 空のSurfaceの作成
@@ -111,6 +134,7 @@ def main():
         kk_rct.move_ip(sum_mv)
         if check_bound(kk_rct) != (True, True):  # 横か縦のどちらかがはみ出していたら
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])  # 更新前の位置に戻す
+        kk_img = kk_imgs[tuple(sum_mv)]  # 移動方向に応じた画像を選ぶ
         screen.blit(kk_img, kk_rct)
 
         idx = min(tmr // 500, 9)  # 10秒ごとに段階を上げる（最大9）
