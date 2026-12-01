@@ -35,7 +35,7 @@ def gameover(screen: pg.Surface) -> None:
     ゲームオーバー画面を5秒間表示する
     引数：画面Surface
     戻り値：なし
-    """ 
+    """
     black_img = pg.Surface((WIDTH, HEIGHT))  # 1.空のSurfaceを作る
     pg.draw.rect(black_img, (0, 0, 0), (0, 0, WIDTH, HEIGHT))  # 黒い矩形の描画
     black_img.set_alpha(200)  # 2.半透明にする
@@ -108,7 +108,7 @@ def calc_orientation(org: pg.Rect, dst: pg.Rect,
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
-    bg_img = pg.image.load("fig/pg_bg.jpg")    
+    bg_img = pg.image.load("fig/pg_bg.jpg")
     kk_imgs = get_kk_imgs()  # 移動方向と画像の辞書
     kk_img = kk_imgs[(0, 0)]  # 最初は止まっている向き
     kk_rct = kk_img.get_rect()
@@ -123,16 +123,17 @@ def main():
     bb_imgs, bb_accs = init_bb_imgs()  # 爆弾の画像リストと加速度リスト
     clock = pg.time.Clock()
     tmr = 0
+    
     while True:
         for event in pg.event.get():
-            if event.type == pg.QUIT: 
+            if event.type == pg.QUIT:
                 return
 
         if kk_rct.colliderect(bb_rct):  # こうかとんと爆弾がぶつかったら
             print("ゲームオーバー")
             gameover(screen)  # ゲームオーバー画面を表示
-            return   # ゲームオーバー
-        screen.blit(bg_img, [0, 0]) 
+            return  # ゲームオーバー
+        screen.blit(bg_img, [0, 0])
 
         key_lst = pg.key.get_pressed()
         sum_mv = [0, 0]
