@@ -1,15 +1,17 @@
 import os
 import random
 import sys
+import time
+
 import pygame as pg
 
 
 WIDTH, HEIGHT = 1100, 650
 DELTA = {
-    pg.K_UP: (0,-5),
-    pg.K_DOWN: (0,+5),
-    pg.K_LEFT: (-5,0),
-    pg.K_RIGHT: (+5,0),
+    pg.K_UP: (0, -5),
+    pg.K_DOWN: (0, +5),
+    pg.K_LEFT: (-5, 0),
+    pg.K_RIGHT: (+5, 0),
 }
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
@@ -26,6 +28,27 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
     if rct.top < 0 or HEIGHT < rct.bottom:  # 縦方向のはみ出し判定
         tate = False
     return yoko, tate
+
+
+def gameover(screen: pg.Surface) -> None:
+    """
+    ゲームオーバー画面を5秒間表示する
+    引数：画面Surface
+    戻り値：なし
+    """ 
+    black_img = pg.Surface((WIDTH, HEIGHT))  # 1.空のSurfaceを作る
+    pg.draw.rect(black_img, (0, 0, 0), (0, 0, WIDTH, HEIGHT))  # 黒い矩形の描画
+    black_img.set_alpha(200)  # 2.半透明にする
+    font = pg.font.Font(None, 80)  # 3.文字を書く
+    txt_img = font.render("Game Over", True, (255, 255, 255))
+    txt_rct = txt_img.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+    black_img.blit(txt_img, txt_rct)
+    cry_img = pg.image.load("fig/8.png")  # 4.泣いているこうかとん
+    black_img.blit(cry_img, cry_img.get_rect(midright=(txt_rct.left - 20, HEIGHT // 2)))
+    black_img.blit(cry_img, cry_img.get_rect(midleft=(txt_rct.right + 20, HEIGHT // 2)))
+    screen.blit(black_img, (0, 0))  # 5.画面に貼る
+    pg.display.update()  # 6.表示して5秒待つ
+    time.sleep(5)
 
 
 def main():
@@ -51,6 +74,7 @@ def main():
 
         if kk_rct.colliderect(bb_rct):  # こうかとんと爆弾がぶつかったら
             print("ゲームオーバー")
+            gameover(screen)  # ゲームオーバー画面を表示
             return   # ゲームオーバー
         screen.blit(bg_img, [0, 0]) 
 
