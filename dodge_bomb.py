@@ -50,6 +50,21 @@ def gameover(screen: pg.Surface) -> None:
     pg.display.update()  # 6.表示して5秒待つ
     time.sleep(5)
 
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    """
+    大きさの異なる爆弾Surfaceのリストと加速度のリストを作る
+    引数：なし
+    戻り値：タプル（爆弾Surfaceのリスト，加速度のリスト）
+    """
+    bb_imgs = []
+    for r in range(1, 11):
+        bb_img = pg.Surface((20*r, 20*r))  # 段階rに応じた大きさ
+        pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)  # 赤い円
+        bb_img.set_colorkey((0, 0, 0))  # 黒部分を透明にする
+        bb_imgs.append(bb_img)
+    bb_accs = [a for a in range(1, 11)]  # 加速度のリスト
+    return bb_imgs, bb_accs
+
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -65,6 +80,7 @@ def main():
     bb_rct.centerx = random.randint(0, WIDTH)  # 爆弾の初期横座標
     bb_rct.centery = random.randint(0, HEIGHT)  # 爆弾の初期縦座標
     vx, vy = +5, +5  # 爆弾の速度
+    bb_imgs, bb_accs = init_bb_imgs()  # 爆弾の画像リストと加速度リスト
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -96,8 +112,14 @@ def main():
         if check_bound(kk_rct) != (True, True):  # 横か縦のどちらかがはみ出していたら
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])  # 更新前の位置に戻す
         screen.blit(kk_img, kk_rct)
-        
-        bb_rct.move_ip(vx, vy)  # 爆弾の移動
+
+        idx = min(tmr // 500, 9)  # 10秒ごとに段階を上げる（最大9）
+        avx = vx * bb_accs[idx]  # 加速後の横速度
+        avy = vy * bb_accs[idx]  # 加速後の縦速度
+        bb_img = bb_imgs[idx]  # 段階に応じた大きさの爆弾
+        bb_rct.width = bb_img.get_rect().width  # Rectの大きさを合わせる
+        bb_rct.height = bb_img.get_rect().height
+        bb_rct.move_ip(avx, avy)  # 爆弾の移動
         yoko, tate = check_bound(bb_rct)
         if not yoko:  # 横方向にはみ出ていたら
             vx *= -1  # vxの符号を反転させる
